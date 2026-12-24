@@ -1,0 +1,70 @@
+import java.awt.image.BufferedImage
+import javax.imageio.ImageIO
+
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+}
+
+group = 'com.noirkit'
+version = '1.0.0'
+base { archivesName = 'noirkit' }
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft {
+    mappings channel: 'official', version: '1.20.1'
+    copyIdeResources = true
+}
+
+dependencies { minecraft 'net.minecraftforge:forge:1.20.1-47.3.0' }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+tasks.register('generateAssets') {
+    def texDir = file('src/main/resources/assets/noirkit/textures/item')
+    def modDir = file('src/main/resources/assets/noirkit/models/item')
+    outputs.dirs(texDir, modDir)
+    doLast {
+        System.setProperty('java.awt.headless', 'true')
+        texDir.mkdirs(); modDir.mkdirs()
+
+        def writeSprite = { String name, List rows, Map pal ->
+            def img = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB)
+            for (int y = 0; y < 16; y++) {
+                String r = rows[y]
+                for (int x = 0; x < 16; x++) {
+                    String ch = r.substring(x, x + 1)
+                    if (ch != '.') img.setRGB(x, y, (int) Long.parseLong('FF' + pal[ch], 16))
+                }
+            }
+            ImageIO.write(img, 'PNG', new File(texDir, name + '.png'))
+            new File(modDir, name + '.json').text = '{"parent":"minecraft:item/generated","textures":{"layer0":"noirkit:item/' + name + '"}}'
+        }
+
+        writeSprite('magnifying_glass', [
+            '................','.....BBBBBB.....','....BGGWWGGB....','...BGWGGGGWGB...',
+            '...BGGGGGGGGB...','...BGGGGGGGGB...','...BGGGGGGGGB...','....BGGGGGGB....',
+            '.....BBBBBB.....','........BDD.....','.........BHD....','..........BHD...',
+            '...........BHD..','............BHD.','.............BB.','................'
+        ], [B:'C9A452',G:'8EC8DA',W:'E9F7FB',D:'3E2616',H:'6E452A'])
+
+        writeSprite('detective_key', [
+            '................','.....GGGGGG.....','....GLLDDLLG....','...GLD....DLG...',
+            '...GLD....DLG...','....GLLDDLLG....','.....GGGGGG.....','.......GG.......',
+            '.......LG.......','.......LG.......','.......LGGG.....','.......LG.......',
+            '.......LGGGG....','.......LG..G....','.......GG.......','................'
+        ], [G:'C9A045',L:'EDD080',D:'755820'])
+
+        writeSprite('lockpick', [
+            '................','................','............SS..','...........SLL..',
+            '..........SL....','.........SL.....','........SL......','.......SL.......',
+            '......SL........','.....SL.........','....SL..........','...SL...........',
+            '..DDS...........','..DS............','..D.............','................'
+        ], [S:'8B95A1',L:'CED8E4',D:'3E2C22'])
+    }
+}
+tasks.named('processResources') { dependsOn 'generateAssets' }
+
+jar {
+    manifest { attributes(['Implementation-Title': 'Noir Kit', 'Implementation-Version': project.version]) }
+    finalizedBy 'reobfJar'
+}
