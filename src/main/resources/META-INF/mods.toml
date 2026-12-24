@@ -1,0 +1,23 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="noirkit"
+version="1.0.0"
+displayName="Noir Detective Kit"
+description='''2d6 skill checks, locked doors with keys/lockpicking, magnifying glass clues, notebook and fog zones.'''
+
+[[dependencies.noirkit]]
+modId="forge"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.noirkit]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.21)"
+ordering="NONE"
+side="BOTH"
